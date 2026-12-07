@@ -1329,22 +1329,22 @@ async function copyText(t,btn){
   if(btn){const o=btn.textContent;btn.textContent=ok?'已复制':'请长按链接复制';setTimeout(()=>btn.textContent=o,1600);}
 }
 function drawShare(){
-  if(!sb){openSheet(`<div class="sh"><h3>分享行程</h3><button class="ib txt" id="shClose">关闭</button></div><div class="hint">分享链接要在 11zuidiaole.github.io/itinera 里用。</div>`);$('shClose').onclick=closeSheet;return;}
-  if(!sbUser){openSheet(`<div class="sh"><h3>分享行程</h3><button class="ib txt" id="shClose">关闭</button></div><div class="hint" style="margin-bottom:14px">分享要先登录，行程同步到云端以后，别人才能通过链接看到。</div><button class="btn" id="shLogin">去登录</button>`);$('shClose').onclick=closeSheet;$('shLogin').onclick=drawAuth;return;}
+  const canLink=!!(sb&&sbUser);
   const [f0,t0]=viewRange();
   const today=new Date(),ws=monStart(today);
   const Q=[['今天',[ymd(today),ymd(today)]],['本周',[ymd(ws),ymd(addD(ws,6))]],['下周',[ymd(addD(ws,7)),ymd(addD(ws,13))]],['本月',[ymd(new Date(today.getFullYear(),today.getMonth(),1)),ymd(new Date(today.getFullYear(),today.getMonth()+1,0))]],['下个月',[ymd(new Date(today.getFullYear(),today.getMonth()+1,1)),ymd(new Date(today.getFullYear(),today.getMonth()+2,0))]]];
   openSheet(`
   <div class="sh"><h3>分享行程</h3><button class="ib txt" id="shClose">关闭</button></div>
-  <div class="hint" style="margin:-6px 0 14px">选好日期，生成一个链接发到微信。对方不用登录就能看，你之后改了行程，对方刷新就能看到最新的。</div>
+  <div class="hint" style="margin:-6px 0 14px">选好日期，可以存成图片，也可以生成链接发到微信。链接对方不用登录就能看，你之后改了行程，对方刷新就能看到最新的。</div>
   <div class="fr two"><div><div class="fl">从</div><input type="date" id="shFrom" value="${f0}"></div><div><div class="fl">到</div><input type="date" id="shTo" value="${t0}"></div></div>
   <div class="chips" id="shQ" style="margin:-4px 0 16px">${Q.map(([n],k)=>`<button class="chip plain" data-k="${k}">${n}</button>`).join('')}</div>
   <div class="fr"><div class="fl">标题（可不填）</div><input type="text" id="shTitle" placeholder="比如 新墨西哥之旅" maxlength="30" value="${CTX!=='me'&&SPACE?esc(SPACE.name):''}"></div>
   <div class="hint" id="shCount" style="margin:-4px 0 10px"></div>
   <div class="err" id="shErr"></div>
-  <button class="btn" id="shGo">生成链接</button>
+  <div style="display:flex;gap:8px"><button class="btn" id="shImg" style="background:#fff;color:var(--text)">存成图片</button><button class="btn" id="shGo">生成链接</button></div>
   <div id="shOut"></div>
-  <div class="sec2" style="margin-top:24px">已经分享的链接</div><div id="shList"><div class="hint">加载中…</div></div>`);
+  ${canLink?'<div class="sec2" style="margin-top:24px">已经分享的链接</div><div id="shList"><div class="hint">加载中…</div></div>':''}`);
+  $('shImg').onclick=()=>{const f=$('shFrom').value,t=$('shTo').value;if(!f||!t||f>t){$('shErr').textContent='请选好日期';return;}drawImg(f,t,$('shTitle').value.trim());};
   $('shClose').onclick=closeSheet;
   const count=()=>{const f=$('shFrom').value,t=$('shTo').value;if(!f||!t){$('shCount').textContent='';return;}
     const n=S.events.filter(e=>e.date>=f&&e.date<=t).length;$('shCount').textContent=f>t?'开始日期要早于结束日期':`这段时间有 ${n} 个活动`;};
@@ -1353,6 +1353,7 @@ function drawShare(){
   $('shGo').onclick=async()=>{
     const f=$('shFrom').value,t=$('shTo').value,err=m=>{$('shErr').textContent=m;};
     if(!f||!t)return err('请选好日期');if(f>t)return err('开始日期要早于结束日期');
+    if(!canLink){$('shOut').innerHTML=sb?'<div class="hint" style="margin-top:12px">生成链接要先登录，行程同步到云端以后，别人才能通过链接看到。</div><button class="btn" id="shLogin" style="margin-top:8px">去登录</button>':'<div class="hint" style="margin-top:12px">分享链接要在 11zuidiaole.github.io/itinera 里用。</div>';if($('shLogin'))$('shLogin').onclick=drawAuth;return;}
     const b=$('shGo');b.disabled=true;b.textContent='生成中…';err('');
     const sid=CTX==='me'?null:CTX;
     if(sid){clearTimeout(spTimer);await spPush();}else{clearTimeout(pushTimer);await push();}
@@ -1368,7 +1369,60 @@ function drawShare(){
     copyText(url,$('shCopy'));
     loadShares();
   };
-  loadShares();
+  if(canLink)loadShares();
+}
+function makeImg(f,t,title){
+  const SC=3,W=390,P=20,FF='-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif';
+  const c=document.createElement('canvas'),x=c.getContext('2d');
+  const font=(sz,w)=>{x.font=`${w||400} ${sz}px ${FF}`;};
+  const wrap=(txt,maxW)=>{const out=[];let line='';for(const ch of txt){if(ch==='\n'){out.push(line);line='';continue;}if(x.measureText(line+ch).width>maxW&&line){out.push(line);line=ch;}else line+=ch;}if(line)out.push(line);return out;};
+  const days=[];let n=0;
+  for(let d=parse(f);ymd(d)<=t;d=addD(d,1)){const ds=ymd(d);
+    const list=evsShow(ds).sort((a,b)=>(timed(b)?1:0)-(timed(a)?1:0)||byTime(a,b));
+    if(list.length){days.push([d,list]);n+=list.filter(e=>!e._cont).length;}}
+  const ops=[];let y=P+6;
+  const add=(fn)=>ops.push(fn);
+  font(22,700);const tl=wrap(title||'行程',W-P*2);
+  tl.forEach(l=>{const yy=y+22;add(()=>{font(22,700);x.fillStyle='#1d1d1f';x.fillText(l,P,yy);});y+=30;});
+  const sub=`${mdTxt(f)} – ${mdTxt(t)} · ${n} 个活动`;{const yy=y+12;add(()=>{font(13);x.fillStyle='#8e8e93';x.fillText(sub,P,yy);});y+=26;}
+  if(!days.length){const yy=y+30;add(()=>{font(14);x.fillStyle='#8e8e93';x.fillText('这段时间还没有安排',P,yy);});y+=50;}
+  days.forEach(([d,list])=>{
+    y+=10;const yh=y+16,lbl=`${d.getMonth()+1}月${d.getDate()}日 ${wdName(d)}`;
+    add(()=>{font(15,700);x.fillStyle='#1d1d1f';x.fillText(lbl,P,yh);});y+=26;
+    const top=y;y+=6;
+    list.forEach((e,i)=>{
+      const tr=transport(e),cd=codeOf(e),nx=P+14+22+(tr?20:0);
+      font(15,600);const nm=wrap(e.name+(cd&&!e.name.includes(cd)?'  '+cd:''),W-P-14-nx);
+      const sub=[timeText(e),e.note].filter(Boolean).join(' · ');font(13);const sl=sub?wrap(sub,W-P-14-(P+14+22)):[];
+      const y0=y+8,ec=e.color,last=i===list.length-1;
+      add(()=>{x.fillStyle=ec;x.beginPath();x.arc(P+14+6,y0+11,5,0,7);x.fill();
+        if(tr&&TI[tr.t]){x.save();x.translate(P+14+22,y0+2);x.scale(16/24,16/24);x.fillStyle='#6e6e73';x.fill(new Path2D(TI[tr.t]));x.restore();}
+        font(15,600);x.fillStyle='#1d1d1f';nm.forEach((l,k)=>x.fillText(l,k?P+14+22:nx,y0+16+k*21));
+        font(13);x.fillStyle='#8e8e93';sl.forEach((l,k)=>x.fillText(l,P+14+22,y0+16+nm.length*21+k*18));});
+      y+=8+nm.length*21+sl.length*18+8;
+      if(!last){const yl=y;add(()=>{x.fillStyle='#eeede8';x.fillRect(P+14+22,yl,W-P-14-(P+14+22),1);});}
+    });
+    y+=6;const h=y-top;
+    ops.splice(ops.length-list.length-(list.length-1),0,()=>{x.fillStyle='#fff';x.beginPath();x.roundRect?x.roundRect(P,top,W-P*2,h,14):x.rect(P,top,W-P*2,h);x.fill();});
+  });
+  y+=22;const yf=y;add(()=>{font(11);x.fillStyle='#b8b8bd';x.textAlign='center';x.fillText('itinera',W/2,yf);x.textAlign='left';});y+=P;
+  c.width=W*SC;c.height=Math.ceil(y)*SC;x.scale(SC,SC);x.fillStyle='#f6f5f1';x.fillRect(0,0,W,y);x.textBaseline='alphabetic';
+  ops.forEach(fn=>fn());
+  return c;
+}
+function drawImg(f,t,title){
+  let c;try{c=makeImg(f,t,title);}catch(err){$('shErr').textContent='生成图片失败：'+err.message;return;}
+  const url=c.toDataURL('image/png'),name=(title||'行程')+'.png';
+  openSheet(`<div class="sh"><h3>存成图片</h3><button class="ib txt" id="imBack">返回</button></div>
+  <div class="hint" style="margin:-6px 0 12px">长按图片可以存到相册，或者点下面的按钮。</div>
+  <img src="${url}" style="width:100%;border-radius:12px;display:block;margin-bottom:12px;box-shadow:0 1px 4px rgba(0,0,0,.08)">
+  <button class="btn" id="imSave">保存 / 发送</button>`);
+  $('imBack').onclick=drawShare;
+  $('imSave').onclick=()=>{c.toBlob(async b=>{
+    const file=new File([b],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});}catch(e){}return;}
+    const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  },'image/png');};
 }
 async function loadShares(){
   const box=$('shList');if(!box)return;
