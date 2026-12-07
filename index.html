@@ -1177,7 +1177,6 @@ function updCtx(){
   const b=$('ctxBtn');if(!b)return;
   b.innerHTML=CTX==='me'?'我的日程 <span style="opacity:.45">▾</span>':`${PEOPLE}<span style="overflow:hidden;text-overflow:ellipsis">${esc(SPACE&&SPACE.name||'共享行程')}</span> <span style="opacity:.7">▾</span>`;
   document.body.classList.toggle('inspace',CTX!=='me');
-  $('shareBtn').style.display=CTX==='me'?'':'none';
 }
 function toMe(){if(CTX==='me')return;ME.templates=S.templates;S=ME;CTX='me';SPACE=null;try{localStorage.setItem('itinera-ctx','me');}catch(e){}}
 async function enterSpace(id,quiet){
@@ -1340,7 +1339,7 @@ function drawShare(){
   <div class="hint" style="margin:-6px 0 14px">选好日期，生成一个链接发到微信。对方不用登录就能看，你之后改了行程，对方刷新就能看到最新的。</div>
   <div class="fr two"><div><div class="fl">从</div><input type="date" id="shFrom" value="${f0}"></div><div><div class="fl">到</div><input type="date" id="shTo" value="${t0}"></div></div>
   <div class="chips" id="shQ" style="margin:-4px 0 16px">${Q.map(([n],k)=>`<button class="chip plain" data-k="${k}">${n}</button>`).join('')}</div>
-  <div class="fr"><div class="fl">标题（可不填）</div><input type="text" id="shTitle" placeholder="比如 新墨西哥之旅" maxlength="30"></div>
+  <div class="fr"><div class="fl">标题（可不填）</div><input type="text" id="shTitle" placeholder="比如 新墨西哥之旅" maxlength="30" value="${CTX!=='me'&&SPACE?esc(SPACE.name):''}"></div>
   <div class="hint" id="shCount" style="margin:-4px 0 10px"></div>
   <div class="err" id="shErr"></div>
   <button class="btn" id="shGo">生成链接</button>
@@ -1355,11 +1354,13 @@ function drawShare(){
     const f=$('shFrom').value,t=$('shTo').value,err=m=>{$('shErr').textContent=m;};
     if(!f||!t)return err('请选好日期');if(f>t)return err('开始日期要早于结束日期');
     const b=$('shGo');b.disabled=true;b.textContent='生成中…';err('');
-    clearTimeout(pushTimer);await push();
+    const sid=CTX==='me'?null:CTX;
+    if(sid){clearTimeout(spTimer);await spPush();}else{clearTimeout(pushTimer);await push();}
     const id=randToken(),title=$('shTitle').value.trim();
-    const {error}=await sb.from(T_SHARE).insert({id,title,date_from:f,date_to:t});
+    const row={id,title,date_from:f,date_to:t};if(sid)row.space_id=sid;
+    const {error}=await sb.from(T_SHARE).insert(row);
     b.disabled=false;b.textContent='生成链接';
-    if(error)return err(/relation|does not exist|schema cache/i.test(error.message)?'还没建分享用的表，要先在 Supabase 里运行 supabase.sql':'生成失败：'+error.message);
+    if(error)return err(/space_id/i.test(error.message)?'共享行程的分享还没开通，要先在 Supabase 里运行 share-spaces.sql':/relation|does not exist|schema cache/i.test(error.message)?'还没建分享用的表，要先在 Supabase 里运行 share.sql':'生成失败：'+error.message);
     const url=shareBase()+'?s='+id;
     $('shOut').innerHTML=`<div class="shbox"><input type="text" readonly value="${url}" id="shUrl"><div class="two" style="display:flex;gap:8px"><button class="btn" id="shCopy" style="padding:11px">复制链接</button><a class="btn" href="${url}" target="_blank" style="padding:11px;text-align:center;text-decoration:none;background:var(--bg);color:var(--text)">打开看看</a></div></div>`;
     $('shUrl').onclick=e=>e.target.select();
@@ -1371,9 +1372,12 @@ function drawShare(){
 }
 async function loadShares(){
   const box=$('shList');if(!box)return;
-  const {data,error}=await sb.from(T_SHARE).select('id,title,date_from,date_to,created_at').eq('revoked',false).order('created_at',{ascending:false}).limit(30);
+  let q=sb.from(T_SHARE).select('id,title,date_from,date_to,created_at').eq('revoked',false);
+  q=CTX==='me'?q.is('space_id',null):q.eq('space_id',CTX);
+  let {data,error}=await q.order('created_at',{ascending:false}).limit(30);
+  if(error&&/space_id/i.test(error.message)&&CTX==='me')({data,error}=await sb.from(T_SHARE).select('id,title,date_from,date_to,created_at').eq('revoked',false).order('created_at',{ascending:false}).limit(30));
   if(!$('shList'))return;
-  if(error){box.innerHTML=`<div class="hint">${/relation|does not exist|schema cache/i.test(error.message)?'还没建分享用的表，要先在 Supabase 里运行 supabase.sql':esc(error.message)}</div>`;return;}
+  if(error){box.innerHTML=`<div class="hint">${/relation|does not exist|schema cache/i.test(error.message)?'还没建分享用的表，要先在 Supabase 里运行 share.sql':/space_id/i.test(error.message)?'要先在 Supabase 里运行 share-spaces.sql':esc(error.message)}</div>`;return;}
   if(!data.length){box.innerHTML='<div class="hint">还没有</div>';return;}
   box.innerHTML=data.map(r=>`<div class="shrow"><span>${esc(r.title||'我的行程')}<small>${mdTxt(r.date_from)} – ${mdTxt(r.date_to)}</small></span><button class="sbtn" style="margin:0" data-c="${r.id}">复制</button><button class="sbtn" style="margin:0;color:var(--del)" data-r="${r.id}">关闭</button></div>`).join('');
   box.onclick=async e=>{

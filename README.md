@@ -110,7 +110,7 @@
 用的是 deadline catcher 那个 Supabase 项目，另外建了两张表，数据互不影响。
 
 ### 1. 建表
-在 Supabase → SQL Editor 里运行 `supabase.sql` 的全部内容。要用分享链接，再运行一次 `share.sql`；要用共享行程，再运行一次 `spaces.sql`。会建这两张表：
+在 Supabase → SQL Editor 里运行 `supabase.sql` 的全部内容。要用分享链接，再运行一次 `share.sql`；要用共享行程，再运行一次 `spaces.sql`；共享行程也要生成分享链接的话，最后运行 `share-spaces.sql`。会建这两张表：
 - `itinera_boards`：每个用户一行，存全部日程
 - `itinera_history`：历史版本，每人保留最近 200 份
 
@@ -146,6 +146,7 @@ index.html                              整个网页（HTML + CSS + JS 都在里
 supabase.sql                            建表的 SQL
 share.sql                               分享链接用的表和函数
 spaces.sql                              共享行程用的表和权限
+share-spaces.sql                        让共享行程也能生成分享链接
 supabase/functions/itinera-ai/index.ts  截图 / 文字识别的后台函数
 apple-touch-icon.png, icon.png          主屏幕图标
 ```
