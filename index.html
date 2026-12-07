@@ -1107,7 +1107,8 @@ function drawAuth(){
   <div class="fr"><input type="password" id="aPw" placeholder="密码（至少 6 位）" autocomplete="current-password"></div>
   <div class="err" id="aMsg"></div>
   <button class="btn" id="aIn">登录</button>
-  <button class="btn del" id="aUp" style="color:var(--text)">注册</button>`);
+  <button class="btn del" id="aUp" style="color:var(--text)">注册</button>
+  <button class="ib txt" id="aForgot" style="display:block;margin:6px auto 0;color:var(--muted)">忘记密码？</button>`);
   const msg=(t,bad)=>{$('aMsg').textContent=t;$('aMsg').style.color=bad?'var(--del)':'var(--muted)';};
   const zh=m=>/invalid login/i.test(m)?'邮箱或密码不对':/already registered|already exists/i.test(m)?'这个邮箱已经注册过了，直接点登录':/password/i.test(m)&&/6/.test(m)?'密码至少 6 位':/email not confirmed/i.test(m)?'邮箱还没确认，去邮箱点确认链接':m;
   const go=async kind=>{
@@ -1122,6 +1123,30 @@ function drawAuth(){
   $('aIn').onclick=()=>go('in');$('aUp').onclick=()=>go('up');
   $('aPw').onkeydown=e=>{if(e.key==='Enter')go('in');};
   $('aBack').onclick=drawSettings;
+  $('aForgot').onclick=async()=>{
+    const email=$('aEmail').value.trim();
+    if(!email)return msg('先在上面填邮箱，再点“忘记密码”',true);
+    msg('发送中…');
+    const r=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+    if(r.error)return msg(zh(r.error.message),true);
+    msg('重设密码的邮件发出去了。去邮箱点链接，会回到这里设新密码。（没收到看看垃圾邮件）');
+  };
+}
+function drawNewPw(){
+  openSheet(`<div class="sh"><h3>设新密码</h3></div>
+  <div class="fr"><input type="password" id="nPw" placeholder="新密码（至少 6 位）" autocomplete="new-password"></div>
+  <div class="err" id="nMsg"></div>
+  <button class="btn" id="nOk">保存</button>`);
+  const msg=(t,bad)=>{$('nMsg').textContent=t;$('nMsg').style.color=bad?'var(--del)':'var(--muted)';};
+  const go=async()=>{
+    const password=$('nPw').value;
+    if(password.length<6)return msg('密码至少 6 位',true);
+    msg('保存中…');
+    const r=await sb.auth.updateUser({password});
+    if(r.error)return msg(r.error.message,true);
+    msg('改好了，已经登录。');setTimeout(()=>{try{history.replaceState(null,'',location.pathname);}catch(e){}drawSettings();},900);
+  };
+  $('nOk').onclick=go;$('nPw').onkeydown=e=>{if(e.key==='Enter')go();};
 }
 async function drawHistory(){
   openSheet(`<div class="sh"><h3>历史版本</h3><button class="ib txt" id="hBack">返回</button></div><div id="hList"><div class="empty" style="padding:24px 0">加载中…</div></div>`);
@@ -1386,6 +1411,7 @@ else if(!(window.claude&&claude.use)&&window.supabase){
   try{
     sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);
     sb.auth.onAuthStateChange((ev,session)=>{
+      if(ev==='PASSWORD_RECOVERY')setTimeout(drawNewPw,300);
       const u=session?session.user:null,was=sbUser;sbUser=u;syncSet();
       if(u&&(!was||was.id!==u.id))setTimeout(async()=>{await pull(true);let c='me';try{c=localStorage.getItem('itinera-ctx')||'me';}catch(e){}if(c!=='me'&&CTX==='me')enterSpace(c,true);},0);
       if(!u&&CTX!=='me')toMe();
