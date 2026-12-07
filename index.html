@@ -183,6 +183,17 @@ body.share header,body.share .seg,body.share .fab{display:none}
 .shrow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:13px}
 .shrow span{flex:1;min-width:0}
 .shrow small{display:block;color:var(--muted)}
+.segrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 20px 12px}
+.segrow .seg{margin:0!important}
+.ctx{border:0;background:#fff;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:6px;max-width:48vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.inspace .ctx{background:var(--acc);color:#fff}
+body.share .segrow{display:none}
+.cxrow{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:13px 14px;margin-bottom:8px;cursor:pointer;font-size:15px;font-weight:600}
+.cxrow span{flex:1;min-width:0}
+.cxrow small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cxrow.on{box-shadow:0 0 0 2px var(--acc)}
+.mrow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:14px}
+.mrow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .link{border:0;background:none;color:var(--text);font-size:14px;font-weight:600;padding:10px 0;cursor:pointer}
 .pv{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--soft);border-radius:10px;margin-bottom:6px}
 .pv input{width:18px;height:18px;accent-color:var(--text);flex:none}
@@ -200,9 +211,9 @@ body.share header,body.share .seg,body.share .fab{display:none}
   <button class="ib" id="impBtn" aria-label="粘贴行程"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></button>
   <button class="ib" id="setBtn" aria-label="设置"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </header>
-<div class="seg" id="seg">
+<div class="segrow"><div class="seg" id="seg">
   <button data-v="month">月</button><button data-v="week">周</button><button data-v="day">日</button>
-</div>
+</div><button class="ctx" id="ctxBtn"></button></div>
 <main id="main"></main>
 <div class="qd" id="qd"></div>
 <button class="fab" id="fab" aria-label="新建活动">+</button>
@@ -227,14 +238,16 @@ const OLDC={"#ffcb3f":"#ffe6a1","#ff6f40":"#ffabab","#ff3d6b":"#ff677d","#ff4c92
 const SUPA_URL='https://jqvguqqcvtassurhuqrs.supabase.co',SUPA_KEY='sb_publishable_VutfQkyu6XcxGAUT5fA_Eg_g5owXqQR';
 const T_BOARD='itinera_boards',T_HIST='itinera_history',SYNC_FLAG='itinera-synced-uid';
 let sb=null,sbUser=null,pushTimer=null,pushing=false,pushAgain=false,syncMsg='';
-function saveLocal(){if(SHARE_TOKEN)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function saveLocal(){if(SHARE_TOKEN)return;try{localStorage.setItem(KEY,JSON.stringify(CTX==='me'?S:ME));}catch(e){}}
 function clean(){
   const T=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||'')?v:'';
   S.templates=(Array.isArray(S.templates)?S.templates:[]).filter(t=>t&&typeof t==='object').map(t=>({...t,name:String(t.name??''),color:/^#[0-9a-fA-F]{6}$/.test(t.color||'')?t.color:PAL[0]}));
   S.events=(Array.isArray(S.events)?S.events:[]).filter(e=>e&&typeof e==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')).map(e=>({...e,id:e.id||Math.random().toString(36).slice(2),name:String(e.name??''),note:e.note==null?'':String(e.note),color:/^#[0-9a-fA-F]{6}$/.test(e.color||'')?e.color:PAL[0],start:T(e.start),end:T(e.end),period:PER_OK.includes(e.period)?e.period:''}));
 }
 const PER_OK=['am','pm','eve'];
-function save(){if(SHARE_TOKEN)return;S.updatedAt=Date.now();saveLocal();if(sbUser){clearTimeout(pushTimer);pushTimer=setTimeout(push,800);syncSet('保存中…');}}
+function save(){if(SHARE_TOKEN)return;
+  if(CTX!=='me'){ME.templates=S.templates;ME.updatedAt=Date.now();saveLocal();if(sbUser){clearTimeout(pushTimer);pushTimer=setTimeout(push,800);clearTimeout(spTimer);spTimer=setTimeout(spPush,500);syncSet('保存中…');}return;}
+  S.updatedAt=Date.now();saveLocal();if(sbUser){clearTimeout(pushTimer);pushTimer=setTimeout(push,800);syncSet('保存中…');}}
 
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -302,6 +315,7 @@ const tagHTML=e=>`<div class="tag" style="background:${e.color};color:${fg(e.col
 
 function render(keep){
   if(SHARE_TOKEN)return;
+  updCtx();
   try{clean();renderInner(keep);}
   catch(err){$('main').innerHTML=`<div class="empty" style="padding:40px 20px;color:#c0392b;font-size:13px;text-align:left;white-space:pre-wrap">页面出错了，截图发给我：\n${esc(String(err&&err.stack||err)).slice(0,600)}</div>`;}
 }
@@ -423,7 +437,7 @@ function delEvent(id){
   showToast(`已删除「${ev.name}」`,()=>{S.events.splice(Math.min(i,S.events.length),0,ev);save();render(true);});
 }
 let undoFn=null;
-function showToast(msg,fn){undoFn=fn;$('toastMsg').textContent=msg;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').classList.remove('on');undoFn=null;},5000);}
+function showToast(msg,fn){undoFn=fn;$('toastUndo').style.display=fn?'':'none';$('toastMsg').textContent=msg;$('toast').classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>{$('toast').classList.remove('on');undoFn=null;},5000);}
 $('toastUndo').onclick=()=>{if(!undoFn)return;const f=undoFn;undoFn=null;$('toast').classList.remove('on');f();};
 function bindRows(){
   const m=$('main');
@@ -1055,13 +1069,14 @@ function syncSet(m){if(m!==undefined)syncMsg=m;const box=$('syncBox');if(box){bo
 async function push(){
   if(!sbUser)return;if(pushing){pushAgain=true;return;}
   pushing=true;
-  const {error}=await sb.from(T_BOARD).upsert({user_id:sbUser.id,data:S,updated_at:new Date().toISOString()});
+  const {error}=await sb.from(T_BOARD).upsert({user_id:sbUser.id,data:CTX==='me'?S:ME,updated_at:new Date().toISOString()});
   pushing=false;
   if(error)syncSet('同步失败（'+error.message+'），先存在本机');
   else{try{localStorage.setItem(SYNC_FLAG,sbUser.id);}catch(e){}syncSet('已同步到云端');}
   if(pushAgain){pushAgain=false;push();}
 }
 async function pull(first){
+  if(CTX!=='me')return spPull();
   if(!sbUser||pushing)return;
   const {data,error}=await sb.from(T_BOARD).select('data').eq('user_id',sbUser.id).maybeSingle();
   if(error){syncSet('读取云端失败（'+error.message+'）');return;}
@@ -1120,10 +1135,160 @@ async function drawHistory(){
     const row=data.find(r=>String(r.id)===b.dataset.h);if(!row)return;
     b.textContent='恢复中…';
     await sb.from(T_HIST).insert({user_id:sbUser.id,data:S});
+    if(CTX!=='me')toMe();
     S=normalize(row.data);save();closeSheet();render();
   };
 }
 
+
+/* ---------- 共享行程（和个人日程分开，成员都能编辑） ---------- */
+const T_SP='itinera_spaces',T_MEM='itinera_members';
+let CTX='me',ME=null,SPACE=null,spBase={},spVer=0,spPushing=false,spAgain=false,spTimer=null;
+const PEOPLE='<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.2c2.8.3 5 2.6 5 5.8"/></svg>';
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+const baseOf=list=>{const b={};list.forEach(e=>{b[e.id]=JSON.stringify(e);});return b;};
+const spDirty=()=>S.events.some(e=>spBase[e.id]!==JSON.stringify(e))||Object.keys(spBase).some(id=>!S.events.some(e=>e.id===id));
+function updCtx(){
+  const b=$('ctxBtn');if(!b)return;
+  b.innerHTML=CTX==='me'?'我的日程 <span style="opacity:.45">▾</span>':`${PEOPLE}<span style="overflow:hidden;text-overflow:ellipsis">${esc(SPACE&&SPACE.name||'共享行程')}</span> <span style="opacity:.7">▾</span>`;
+  document.body.classList.toggle('inspace',CTX!=='me');
+  $('shareBtn').style.display=CTX==='me'?'':'none';
+}
+function toMe(){if(CTX==='me')return;ME.templates=S.templates;S=ME;CTX='me';SPACE=null;try{localStorage.setItem('itinera-ctx','me');}catch(e){}}
+async function enterSpace(id,quiet){
+  if(!sb||!sbUser)return;
+  const {data,error}=await sb.from(T_SP).select('id,name,owner,owner_email,data,ver').eq('id',id).maybeSingle();
+  if(error||!data){if(!quiet)showToast('打不开这个共享行程，可能已经被删除或者你被移出了',null);try{localStorage.setItem('itinera-ctx','me');}catch(e){}return;}
+  if(CTX==='me')ME=S;else ME.templates=S.templates;
+  CTX=data.id;SPACE={id:data.id,name:data.name,owner:data.owner,owner_email:data.owner_email};spVer=data.ver;
+  S={templates:ME.templates,events:(data.data&&data.data.events)||[],last:ME.last||{}};clean();spBase=baseOf(S.events);
+  try{localStorage.setItem('itinera-ctx',data.id);}catch(e){}
+  if(!quiet)closeSheet();render();
+}
+async function spPush(){
+  if(CTX==='me'||!sbUser)return;
+  if(spPushing){spAgain=true;return;}
+  spPushing=true;const sid=CTX;
+  try{
+    for(let k=0;k<4;k++){
+      const local=S.events.slice(),snap=new Map(local.map(e=>[e.id,JSON.stringify(e)]));
+      const {data:row,error}=await sb.from(T_SP).select('data,ver').eq('id',sid).single();if(error)throw error;
+      // 三方合并：只把自己改过的、删掉的应用到最新的云端版本上
+      const map=new Map(((row.data&&row.data.events)||[]).map(e=>[e.id,e]));
+      for(const e of local){if(spBase[e.id]!==snap.get(e.id))map.set(e.id,e);}
+      for(const id in spBase){if(!snap.has(id))map.delete(id);}
+      const merged=[...map.values()];
+      const {data:up,error:e2}=await sb.from(T_SP).update({data:{events:merged},ver:row.ver+1}).eq('id',sid).eq('ver',row.ver).select('ver');
+      if(e2)throw e2;
+      if(up&&up.length){
+        if(CTX!==sid)return;
+        spVer=row.ver+1;
+        const cur=new Map(S.events.map(e=>[e.id,e])),out=new Map(merged.map(e=>[e.id,e]));
+        for(const [id,e] of cur){if(snap.get(id)!==JSON.stringify(e))out.set(id,e);}
+        for(const id of snap.keys()){if(!cur.has(id))out.delete(id);}
+        S.events=[...out.values()];spBase=baseOf(merged);
+        if(!$('sheet').classList.contains('on'))render(true);
+        syncSet('已同步到云端');return;
+      }
+    }
+    syncSet('共享行程同步冲突，稍后会再试');
+  }catch(e){syncSet('共享行程同步失败（'+(e.message||e)+'）');}
+  finally{spPushing=false;if(spAgain){spAgain=false;spPush();}}
+}
+async function spPull(){
+  if(CTX==='me'||!sbUser||spPushing)return;
+  if(spDirty())return spPush();
+  const sid=CTX;
+  const {data,error}=await sb.from(T_SP).select('name,data,ver').eq('id',sid).maybeSingle();
+  if(CTX!==sid)return;
+  if(!error&&!data){toMe();render();showToast('这个共享行程已经不在了',null);return;}
+  if(error||data.ver===spVer)return;
+  if(spDirty())return spPush();
+  spVer=data.ver;SPACE.name=data.name;S.events=(data.data&&data.data.events)||[];clean();spBase=baseOf(S.events);
+  if(!$('sheet').classList.contains('on'))render(true);
+}
+async function drawCtx(){
+  openSheet(`<div class="sh"><h3>切换日程</h3><button class="ib txt" id="cxClose">关闭</button></div>
+  <div class="cxrow${CTX==='me'?' on':''}" id="cxMe"><span>我的日程<small>只有你自己能看到</small></span></div>
+  <div class="sec2" style="margin-top:20px">共享行程</div>
+  <div id="cxList"><div class="hint">${sb&&sbUser?'加载中…':'共享行程要先登录才能用'}</div></div>
+  ${sb&&sbUser?'<button class="link" id="cxNew">＋ 新建共享行程</button>':sb?'<button class="btn" id="cxLogin" style="margin-top:8px">去登录</button>':''}`);
+  $('cxClose').onclick=closeSheet;
+  $('cxMe').onclick=()=>{toMe();closeSheet();render();};
+  if($('cxLogin'))$('cxLogin').onclick=drawAuth;
+  if(!sb||!sbUser)return;
+  $('cxNew').onclick=()=>drawSpace(null);
+  const [{data:sps,error},{data:mem}]=await Promise.all([sb.from(T_SP).select('id,name,owner,owner_email,created_at').order('created_at'),sb.from(T_MEM).select('space_id,email')]);
+  const box=$('cxList');if(!box)return;
+  if(error){box.innerHTML=`<div class="hint">${/relation|does not exist|schema cache/i.test(error.message)?'还没建共享行程用的表，要先在 Supabase 里运行 spaces.sql':esc(error.message)}</div>`;return;}
+  if(!sps.length){box.innerHTML='<div class="hint">还没有共享行程。新建一个，再邀请对方的邮箱，你们就能一起编辑了。</div>';return;}
+  box.innerHTML=sps.map(sp=>{const who=[sp.owner===sbUser.id?'你':sp.owner_email,...(mem||[]).filter(m=>m.space_id===sp.id).map(m=>m.email.toLowerCase()===(sbUser.email||'').toLowerCase()?'你':m.email)].filter((x,i,a)=>x&&a.indexOf(x)===i);
+    return `<div class="cxrow${CTX===sp.id?' on':''}" data-id="${sp.id}">${PEOPLE}<span>${esc(sp.name)}<small>${esc(who.join('、'))}</small></span><button class="sbtn" style="margin:0" data-m="${sp.id}">管理</button></div>`;}).join('');
+  box.onclick=e=>{const m=e.target.closest('[data-m]');if(m){e.stopPropagation();drawSpace(m.dataset.m);return;}const r=e.target.closest('[data-id]');if(r)enterSpace(r.dataset.id);};
+}
+async function drawSpace(id){
+  const isNew=!id;let sp=null,mems=[];
+  if(!isNew){
+    const [{data},{data:m}]=await Promise.all([sb.from(T_SP).select('id,name,owner,owner_email').eq('id',id).maybeSingle(),sb.from(T_MEM).select('email').eq('space_id',id)]);
+    if(!data){showToast('找不到这个共享行程',null);return;}
+    sp=data;mems=(m||[]).map(x=>x.email);
+  }
+  const owner=isNew||sp.owner===sbUser.id;
+  const link=shareBase();
+  openSheet(`<div class="sh"><h3>${isNew?'新建共享行程':'管理共享行程'}</h3><button class="ib txt" id="spBack">返回</button></div>
+  <div class="fr"><div class="fl">名字</div><input type="text" id="spName" value="${esc(sp?sp.name:'')}" placeholder="比如 新墨西哥之旅" maxlength="30" ${owner?'':'disabled'}></div>
+  <div class="fr"><div class="fl">成员</div>
+    <div class="mrow"><span>${esc(isNew?(sbUser.email||'你'):(sp.owner_email||'创建者'))}</span><small style="color:var(--muted)">创建者</small></div>
+    <div id="spMems">${mems.map(e=>`<div class="mrow"><span>${esc(e)}</span>${owner?`<button class="x" data-e="${esc(e)}" aria-label="移除">×</button>`:''}</div>`).join('')}</div>
+    ${owner?`<div style="display:flex;gap:8px;margin-top:8px"><input type="email" id="spEmail" placeholder="对方登录用的邮箱" style="flex:1"><button class="sbtn" id="spAdd" style="margin:0;padding:0 14px">邀请</button></div>`:''}
+  </div>
+  <div class="err" id="spErr"></div>
+  ${isNew?'<button class="btn" id="spCreate">创建</button>':`<button class="btn" id="spSave"${owner?'':' style="display:none"'}>保存</button>
+  <div class="shbox"><div class="hint" style="margin-bottom:8px">邀请以后，把这段话发给对方：</div><input type="text" readonly id="spInv" value="我在 itinera 建了一个共享行程「${esc(sp.name)}」，用你的邮箱注册登录就能看到：${link}"><button class="sbtn" id="spCopy" style="margin:0">复制</button></div>
+  <button class="btn del" id="spDel">${owner?'删除这个共享行程':'退出这个共享行程'}</button>`}`);
+  const err=t=>{$('spErr').textContent=t;};
+  $('spBack').onclick=drawCtx;
+  const okMail=v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  let pending=[];
+  const addMail=async()=>{
+    const v=$('spEmail').value.trim().toLowerCase();if(!v)return;if(!okMail(v))return err('邮箱格式不对');
+    if(v===(sbUser.email||'').toLowerCase())return err('不用邀请自己');
+    if(mems.includes(v)||pending.includes(v))return err('已经邀请过了');
+    err('');
+    if(isNew){pending.push(v);$('spMems').insertAdjacentHTML('beforeend',`<div class="mrow"><span>${esc(v)}</span></div>`);$('spEmail').value='';return;}
+    const {error}=await sb.from(T_MEM).insert({space_id:id,email:v});
+    if(error)return err('邀请失败：'+error.message);
+    drawSpace(id);
+  };
+  if($('spAdd')){$('spAdd').onclick=addMail;$('spEmail').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addMail();}};}
+  if($('spMems'))$('spMems').onclick=async e=>{const x=e.target.closest('[data-e]');if(!x)return;
+    if(!x.dataset.ok){x.dataset.ok=1;x.textContent='移除?';return;}
+    await sb.from(T_MEM).delete().eq('space_id',id).eq('email',x.dataset.e);drawSpace(id);};
+  if(isNew)$('spCreate').onclick=async()=>{
+    const name=$('spName').value.trim()||'共享行程';const v=$('spEmail').value.trim();if(v)await addMail();
+    const b=$('spCreate');b.disabled=true;b.textContent='创建中…';
+    const nid=uuid();
+    const {error}=await sb.from(T_SP).insert({id:nid,name,owner_email:sbUser.email,data:{events:[]}});
+    if(error){b.disabled=false;b.textContent='创建';return err(/relation|does not exist|schema cache/i.test(error.message)?'还没建共享行程用的表，要先在 Supabase 里运行 spaces.sql':'创建失败：'+error.message);}
+    if(pending.length)await sb.from(T_MEM).insert(pending.map(email=>({space_id:nid,email})));
+    await enterSpace(nid);
+    if(pending.length)showToast('建好了，记得告诉对方用邀请的邮箱登录',null);
+  };
+  else{
+    $('spSave').onclick=async()=>{const name=$('spName').value.trim();if(!name)return err('写个名字');
+      const {error}=await sb.from(T_SP).update({name}).eq('id',id);if(error)return err(error.message);
+      if(SPACE&&SPACE.id===id){SPACE.name=name;updCtx();}drawCtx();};
+    $('spCopy').onclick=e=>copyText($('spInv').value,e.target);
+    $('spDel').onclick=async function(){
+      if(!this.dataset.ok){this.dataset.ok=1;this.textContent=owner?'再点一次：两个人都会看不到这个行程':'再点一次确认退出';return;}
+      if(owner)await sb.from(T_SP).delete().eq('id',id);
+      else await sb.from(T_MEM).delete().eq('space_id',id).eq('email',(sbUser.email||'').toLowerCase());
+      if(CTX===id){toMe();render();}
+      drawCtx();
+    };
+  }
+}
+$('ctxBtn').onclick=drawCtx;
 /* ---------- 分享链接 ---------- */
 const T_SHARE='itinera_shares';
 const randToken=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>c[x%c.length]).join('');};
@@ -1222,10 +1387,12 @@ else if(!(window.claude&&claude.use)&&window.supabase){
     sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);
     sb.auth.onAuthStateChange((ev,session)=>{
       const u=session?session.user:null,was=sbUser;sbUser=u;syncSet();
-      if(u&&(!was||was.id!==u.id))setTimeout(()=>pull(true),0);
+      if(u&&(!was||was.id!==u.id))setTimeout(async()=>{await pull(true);let c='me';try{c=localStorage.getItem('itinera-ctx')||'me';}catch(e){}if(c!=='me'&&CTX==='me')enterSpace(c,true);},0);
+      if(!u&&CTX!=='me')toMe();
     });
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull(false);});
     window.addEventListener('focus',()=>pull(false));
+    setInterval(()=>{if(CTX!=='me'&&!document.hidden)spPull();},15000);
   }catch(e){sb=null;}
 }
 

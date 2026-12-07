@@ -62,6 +62,14 @@
 - 需要先登录，因为别人看到的是云端的数据
 - 中国大陆打开 github.io 有时会很慢或者打不开，这个看网络
 
+### 共享行程（两个人一起编辑）
+- 日/周/月切换旁边的按钮可以切换“我的日程”和各个共享行程，两边完全分开，个人日程别人看不到
+- 新建共享行程：写名字，填对方登录用的邮箱，点“创建”
+- 对方用这个邮箱在 itinera 注册登录后，点切换按钮就能看到这个共享行程
+- 成员都能加、改、删，改动大约 15 秒内会同步到对方那边；两个人同时改不同的活动不会互相覆盖
+- “管理”里可以改名、邀请或移除成员、复制邀请的话；创建者可以删除，成员可以退出
+- 常用活动用的是自己的，共享行程里也能用；分享链接只能分享个人日程
+
 ---
 
 ## 粘贴行程（右上角备忘录图标）
@@ -102,7 +110,7 @@
 用的是 deadline catcher 那个 Supabase 项目，另外建了两张表，数据互不影响。
 
 ### 1. 建表
-在 Supabase → SQL Editor 里运行 `supabase.sql` 的全部内容。要用分享链接，再运行一次 `share.sql`。会建这两张表：
+在 Supabase → SQL Editor 里运行 `supabase.sql` 的全部内容。要用分享链接，再运行一次 `share.sql`；要用共享行程，再运行一次 `spaces.sql`。会建这两张表：
 - `itinera_boards`：每个用户一行，存全部日程
 - `itinera_history`：历史版本，每人保留最近 200 份
 
@@ -137,6 +145,7 @@ Edge Functions → Secrets，加两条：
 index.html                              整个网页（HTML + CSS + JS 都在里面）
 supabase.sql                            建表的 SQL
 share.sql                               分享链接用的表和函数
+spaces.sql                              共享行程用的表和权限
 supabase/functions/itinera-ai/index.ts  截图 / 文字识别的后台函数
 apple-touch-icon.png, icon.png          主屏幕图标
 ```
