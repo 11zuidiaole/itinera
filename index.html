@@ -167,6 +167,22 @@ input::placeholder,textarea::placeholder{color:#BDBDBD}
 .tpanel input,.tpanel select{background:var(--bg)}
 .chip.cph{opacity:.25}
 .cghost{position:fixed;z-index:30;pointer-events:none;margin:0;animation:none!important;transform:scale(1.06);box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.sp{padding:8px 18px 40px}
+.sp-h{padding:6px 2px 6px}
+.sp-t{font-size:24px;font-weight:600}
+.sp-d{font-size:13px;color:var(--muted);margin-top:4px}
+.sp-dh{font-size:13px;font-weight:600;color:var(--muted);margin:20px 2px 8px}
+.sp-r{display:flex;align-items:stretch;gap:12px;background:#fff;border-radius:12px;margin-bottom:8px;overflow:hidden}
+.sp-r .dotc{margin:0}
+.sp-r .info{padding:13px 12px 13px 0}
+.sp-f{text-align:center;font-size:12px;color:#BDBDBD;margin-top:30px}
+.sp-f a{color:inherit}
+body.share header,body.share .seg,body.share .fab{display:none}
+.shbox{background:#fff;border-radius:12px;padding:12px;margin-top:12px}
+.shbox input{font-size:13px;margin-bottom:8px}
+.shrow{display:flex;align-items:center;gap:8px;background:#fff;border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:13px}
+.shrow span{flex:1;min-width:0}
+.shrow small{display:block;color:var(--muted)}
 .link{border:0;background:none;color:var(--text);font-size:14px;font-weight:600;padding:10px 0;cursor:pointer}
 .pv{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--soft);border-radius:10px;margin-bottom:6px}
 .pv input{width:18px;height:18px;accent-color:var(--text);flex:none}
@@ -180,6 +196,7 @@ input::placeholder,textarea::placeholder{color:#BDBDBD}
   <button class="ib" id="prev" aria-label="上一页"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   <button class="ib txt" id="today">今天</button>
   <button class="ib" id="next" aria-label="下一页"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+  <button class="ib" id="shareBtn" aria-label="分享"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
   <button class="ib" id="impBtn" aria-label="粘贴行程"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h3"/></svg></button>
   <button class="ib" id="setBtn" aria-label="设置"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
 </header>
@@ -198,6 +215,7 @@ input::placeholder,textarea::placeholder{color:#BDBDBD}
 <script>
 (function(){
 const KEY='schedule-v2';
+const SHARE_TOKEN=(()=>{try{return new URLSearchParams(location.search).get('s')||'';}catch(e){return '';}})();
 const PAL=['#a8e6cf','#dcedc1','#ffe6a1','#ffabab','#ff677d','#a6d4f2','#7fb2e5','#cbb7f2','#a98be0'];
 function fg(hex){if(!/^#[0-9a-fA-F]{6}$/.test(hex||''))return '#141414';const n=parseInt(hex.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>165?'#141414':'#fff';}
 const PER={am:'上午',pm:'下午',eve:'晚上'};
@@ -209,14 +227,14 @@ const OLDC={"#ffcb3f":"#ffe6a1","#ff6f40":"#ffabab","#ff3d6b":"#ff677d","#ff4c92
 const SUPA_URL='https://jqvguqqcvtassurhuqrs.supabase.co',SUPA_KEY='sb_publishable_VutfQkyu6XcxGAUT5fA_Eg_g5owXqQR';
 const T_BOARD='itinera_boards',T_HIST='itinera_history',SYNC_FLAG='itinera-synced-uid';
 let sb=null,sbUser=null,pushTimer=null,pushing=false,pushAgain=false,syncMsg='';
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function saveLocal(){if(SHARE_TOKEN)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 function clean(){
   const T=v=>/^([01]\d|2[0-3]):[0-5]\d$/.test(v||'')?v:'';
   S.templates=(Array.isArray(S.templates)?S.templates:[]).filter(t=>t&&typeof t==='object').map(t=>({...t,name:String(t.name??''),color:/^#[0-9a-fA-F]{6}$/.test(t.color||'')?t.color:PAL[0]}));
   S.events=(Array.isArray(S.events)?S.events:[]).filter(e=>e&&typeof e==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')).map(e=>({...e,id:e.id||Math.random().toString(36).slice(2),name:String(e.name??''),note:e.note==null?'':String(e.note),color:/^#[0-9a-fA-F]{6}$/.test(e.color||'')?e.color:PAL[0],start:T(e.start),end:T(e.end),period:PER_OK.includes(e.period)?e.period:''}));
 }
 const PER_OK=['am','pm','eve'];
-function save(){S.updatedAt=Date.now();saveLocal();if(sbUser){clearTimeout(pushTimer);pushTimer=setTimeout(push,800);syncSet('保存中…');}}
+function save(){if(SHARE_TOKEN)return;S.updatedAt=Date.now();saveLocal();if(sbUser){clearTimeout(pushTimer);pushTimer=setTimeout(push,800);syncSet('保存中…');}}
 
 const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
@@ -283,6 +301,7 @@ const displaySort=ds=>evsShow(ds).sort((a,b)=>rank(a)-rank(b)||byTime(a,b));
 const tagHTML=e=>`<div class="tag" style="background:${e.color};color:${fg(e.color)}">${e.pinned?PIN(8):''}${ticon(e,10)}${esc(e.name)}</div>`;
 
 function render(keep){
+  if(SHARE_TOKEN)return;
   try{clean();renderInner(keep);}
   catch(err){$('main').innerHTML=`<div class="empty" style="padding:40px 20px;color:#c0392b;font-size:13px;text-align:left;white-space:pre-wrap">页面出错了，截图发给我：\n${esc(String(err&&err.stack||err)).slice(0,600)}</div>`;}
 }
@@ -1104,7 +1123,101 @@ async function drawHistory(){
     S=normalize(row.data);save();closeSheet();render();
   };
 }
-if(!(window.claude&&claude.use)&&window.supabase){
+
+/* ---------- 分享链接 ---------- */
+const T_SHARE='itinera_shares';
+const randToken=()=>{const c='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>c[x%c.length]).join('');};
+const shareBase=()=>location.origin+location.pathname;
+const mdTxt=ds=>{const d=parse(ds);return `${d.getMonth()+1}月${d.getDate()}日`;};
+function viewRange(){
+  if(view==='month'){const y=cur.getFullYear(),m=cur.getMonth();return [ymd(new Date(y,m,1)),ymd(new Date(y,m+1,0))];}
+  if(view==='week'){const ws=monStart(cur);return [ymd(ws),ymd(addD(ws,6))];}
+  return [ymd(cur),ymd(cur)];
+}
+async function copyText(t,btn){
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true;}catch(e){}
+  if(!ok){const i=document.createElement('textarea');i.value=t;document.body.appendChild(i);i.select();try{ok=document.execCommand('copy');}catch(e){}i.remove();}
+  if(btn){const o=btn.textContent;btn.textContent=ok?'已复制':'请长按链接复制';setTimeout(()=>btn.textContent=o,1600);}
+}
+function drawShare(){
+  if(!sb){openSheet(`<div class="sh"><h3>分享行程</h3><button class="ib txt" id="shClose">关闭</button></div><div class="hint">分享链接要在 11zuidiaole.github.io/itinera 里用。</div>`);$('shClose').onclick=closeSheet;return;}
+  if(!sbUser){openSheet(`<div class="sh"><h3>分享行程</h3><button class="ib txt" id="shClose">关闭</button></div><div class="hint" style="margin-bottom:14px">分享要先登录，行程同步到云端以后，别人才能通过链接看到。</div><button class="btn" id="shLogin">去登录</button>`);$('shClose').onclick=closeSheet;$('shLogin').onclick=drawAuth;return;}
+  const [f0,t0]=viewRange();
+  const today=new Date(),ws=monStart(today);
+  const Q=[['今天',[ymd(today),ymd(today)]],['本周',[ymd(ws),ymd(addD(ws,6))]],['下周',[ymd(addD(ws,7)),ymd(addD(ws,13))]],['本月',[ymd(new Date(today.getFullYear(),today.getMonth(),1)),ymd(new Date(today.getFullYear(),today.getMonth()+1,0))]],['下个月',[ymd(new Date(today.getFullYear(),today.getMonth()+1,1)),ymd(new Date(today.getFullYear(),today.getMonth()+2,0))]]];
+  openSheet(`
+  <div class="sh"><h3>分享行程</h3><button class="ib txt" id="shClose">关闭</button></div>
+  <div class="hint" style="margin:-6px 0 14px">选好日期，生成一个链接发到微信。对方不用登录就能看，你之后改了行程，对方刷新就能看到最新的。</div>
+  <div class="fr two"><div><div class="fl">从</div><input type="date" id="shFrom" value="${f0}"></div><div><div class="fl">到</div><input type="date" id="shTo" value="${t0}"></div></div>
+  <div class="chips" id="shQ" style="margin:-4px 0 16px">${Q.map(([n],k)=>`<button class="chip plain" data-k="${k}">${n}</button>`).join('')}</div>
+  <div class="fr"><div class="fl">标题（可不填）</div><input type="text" id="shTitle" placeholder="比如 新墨西哥之旅" maxlength="30"></div>
+  <div class="hint" id="shCount" style="margin:-4px 0 10px"></div>
+  <div class="err" id="shErr"></div>
+  <button class="btn" id="shGo">生成链接</button>
+  <div id="shOut"></div>
+  <div class="sec2" style="margin-top:24px">已经分享的链接</div><div id="shList"><div class="hint">加载中…</div></div>`);
+  $('shClose').onclick=closeSheet;
+  const count=()=>{const f=$('shFrom').value,t=$('shTo').value;if(!f||!t){$('shCount').textContent='';return;}
+    const n=S.events.filter(e=>e.date>=f&&e.date<=t).length;$('shCount').textContent=f>t?'开始日期要早于结束日期':`这段时间有 ${n} 个活动`;};
+  count();$('shFrom').onchange=count;$('shTo').onchange=count;
+  $('shQ').querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const r=Q[+c.dataset.k][1];$('shFrom').value=r[0];$('shTo').value=r[1];count();});
+  $('shGo').onclick=async()=>{
+    const f=$('shFrom').value,t=$('shTo').value,err=m=>{$('shErr').textContent=m;};
+    if(!f||!t)return err('请选好日期');if(f>t)return err('开始日期要早于结束日期');
+    const b=$('shGo');b.disabled=true;b.textContent='生成中…';err('');
+    clearTimeout(pushTimer);await push();
+    const id=randToken(),title=$('shTitle').value.trim();
+    const {error}=await sb.from(T_SHARE).insert({id,title,date_from:f,date_to:t});
+    b.disabled=false;b.textContent='生成链接';
+    if(error)return err(/relation|does not exist|schema cache/i.test(error.message)?'还没建分享用的表，要先在 Supabase 里运行 supabase.sql':'生成失败：'+error.message);
+    const url=shareBase()+'?s='+id;
+    $('shOut').innerHTML=`<div class="shbox"><input type="text" readonly value="${url}" id="shUrl"><div class="two" style="display:flex;gap:8px"><button class="btn" id="shCopy" style="padding:11px">复制链接</button><a class="btn" href="${url}" target="_blank" style="padding:11px;text-align:center;text-decoration:none;background:var(--bg);color:var(--text)">打开看看</a></div></div>`;
+    $('shUrl').onclick=e=>e.target.select();
+    $('shCopy').onclick=e=>copyText(url,e.target);
+    copyText(url,$('shCopy'));
+    loadShares();
+  };
+  loadShares();
+}
+async function loadShares(){
+  const box=$('shList');if(!box)return;
+  const {data,error}=await sb.from(T_SHARE).select('id,title,date_from,date_to,created_at').eq('revoked',false).order('created_at',{ascending:false}).limit(30);
+  if(!$('shList'))return;
+  if(error){box.innerHTML=`<div class="hint">${/relation|does not exist|schema cache/i.test(error.message)?'还没建分享用的表，要先在 Supabase 里运行 supabase.sql':esc(error.message)}</div>`;return;}
+  if(!data.length){box.innerHTML='<div class="hint">还没有</div>';return;}
+  box.innerHTML=data.map(r=>`<div class="shrow"><span>${esc(r.title||'我的行程')}<small>${mdTxt(r.date_from)} – ${mdTxt(r.date_to)}</small></span><button class="sbtn" style="margin:0" data-c="${r.id}">复制</button><button class="sbtn" style="margin:0;color:var(--del)" data-r="${r.id}">关闭</button></div>`).join('');
+  box.onclick=async e=>{
+    const c=e.target.closest('[data-c]'),r=e.target.closest('[data-r]');
+    if(c)copyText(shareBase()+'?s='+c.dataset.c,c);
+    if(r){if(!r.dataset.ok){r.dataset.ok=1;r.textContent='确认关闭';return;}
+      await sb.from(T_SHARE).update({revoked:true}).eq('id',r.dataset.r);loadShares();}
+  };
+}
+$('shareBtn').onclick=drawShare;
+
+/* 打开别人分享的链接：只读页面 */
+async function showShared(){
+  document.body.classList.add('share');
+  const main=$('main');
+  main.innerHTML='<div class="empty">加载中…</div>';
+  if(!sb){main.innerHTML='<div class="empty">打不开这个分享</div>';return;}
+  const {data,error}=await sb.rpc('itinera_get_share',{token:SHARE_TOKEN});
+  if(error||!data){main.innerHTML='<div class="empty">这个分享已经关闭，或者链接不对</div>';return;}
+  S={templates:[],events:Array.isArray(data.events)?data.events:[],last:{}};clean();
+  const f=data.from,t=data.to;let h='',n=0;
+  for(let d=parse(f);ymd(d)<=t;d=addD(d,1)){
+    const ds=ymd(d);
+    const list=evsShow(ds).sort((a,b)=>(timed(b)?1:0)-(timed(a)?1:0)||byTime(a,b));
+    if(!list.length)continue;n+=list.filter(e=>!e._cont).length;
+    h+=`<div class="sp-dh">${d.getMonth()+1}月${d.getDate()}日 ${wdName(d)}</div>`+list.map(e=>{const tt=timeText(e),cd=codeOf(e);
+      return `<div class="sp-r"><span class="dotc" style="background:${e.color}"></span><div class="info"><div class="nm">${ticon(e,15)} ${esc(e.name)}${cd&&!e.name.includes(cd)?`<span class="code">${cd}</span>`:''}</div>${tt||e.note?`<div class="tm" style="white-space:normal">${esc(tt)}${tt&&e.note?' · ':''}${e.note?esc(e.note):''}</div>`:''}</div></div>`;}).join('');
+  }
+  const title=data.title||'行程';
+  document.title=title;
+  main.innerHTML=`<div class="sp"><div class="sp-h"><div class="sp-t">${esc(title)}</div><div class="sp-d">${mdTxt(f)} – ${mdTxt(t)} · ${n} 个活动</div></div>${h||'<div class="empty">这段时间还没有安排</div>'}<div class="sp-f">用 <a href="${shareBase()}">itinera</a> 做的行程</div></div>`;
+}
+if(SHARE_TOKEN&&window.supabase){try{sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:false}});}catch(e){sb=null;}}
+else if(!(window.claude&&claude.use)&&window.supabase){
   try{
     sb=window.supabase.createClient(SUPA_URL,SUPA_KEY);
     sb.auth.onAuthStateChange((ev,session)=>{
@@ -1116,8 +1229,8 @@ if(!(window.claude&&claude.use)&&window.supabase){
   }catch(e){sb=null;}
 }
 
-render();
-setInterval(()=>{if(view==='week'&&!$('sheet').classList.contains('on'))render(true);},60000);
+if(SHARE_TOKEN)showShared();else render();
+setInterval(()=>{if(!SHARE_TOKEN&&view==='week'&&!$('sheet').classList.contains('on'))render(true);},60000);
 })();
 </script>
 </body>

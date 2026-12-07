@@ -54,6 +54,14 @@
 
 写了航班号（CA1234、MU5101）或车次（G102、D312）的，周视图和日视图会自动显示出来。
 
+### 分享链接
+- 右上角的分享图标：选一段日期（可以点今天 / 本周 / 下周 / 本月 / 下个月），生成一个链接，复制发到微信
+- 对方不用注册、不用登录，点开就是一个只读的行程页，按天列出时间、交通图标、航班号和备注
+- 链接是活的：你之后改了行程，对方刷新就能看到最新的
+- 在分享页面下面可以看到发过的所有链接，点“关闭”以后这个链接就打不开了
+- 需要先登录，因为别人看到的是云端的数据
+- 中国大陆打开 github.io 有时会很慢或者打不开，这个看网络
+
 ---
 
 ## 粘贴行程（右上角备忘录图标）
@@ -94,7 +102,7 @@
 用的是 deadline catcher 那个 Supabase 项目，另外建了两张表，数据互不影响。
 
 ### 1. 建表
-在 Supabase → SQL Editor 里运行 `supabase.sql` 的全部内容。会建这两张表：
+在 Supabase → SQL Editor 里运行 `supabase.sql` 的全部内容。要用分享链接，再运行一次 `share.sql`。会建这两张表：
 - `itinera_boards`：每个用户一行，存全部日程
 - `itinera_history`：历史版本，每人保留最近 200 份
 
@@ -128,6 +136,7 @@ Edge Functions → Secrets，加两条：
 ```
 index.html                              整个网页（HTML + CSS + JS 都在里面）
 supabase.sql                            建表的 SQL
+share.sql                               分享链接用的表和函数
 supabase/functions/itinera-ai/index.ts  截图 / 文字识别的后台函数
 apple-touch-icon.png, icon.png          主屏幕图标
 ```
