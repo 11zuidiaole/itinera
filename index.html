@@ -274,11 +274,12 @@ const TI={
 };
 const RE_TRAIN=/(?:^|[^A-Za-z0-9])([GDCZTK]\d{1,4})(?![A-Za-z0-9])/;
 const RE_FLIGHT=/(?:^|[^A-Za-z0-9])((?:[A-Z]{2}|[A-Z]\d|\d[A-Z])\s?\d{2,4})(?![0-9])/;
+const RE_VENUE=/餐|饭|吃|宴|渔|酒家|酒楼|馆|厅|店|楼|坊|居|轩|阁|苑|庄|家|锅|烤|面|粉|茶|咖啡|酒吧|bar|cafe/i;
 function transport(e){
   const txt=e.name+' '+(e.note||'');
   const tr=txt.match(RE_TRAIN),fl=txt.match(RE_FLIGHT);
   if(/高铁|动车|火车|列车|城际/.test(txt))return {t:'train',c:tr?tr[1]:''};
-  if(/飞机|航班|登机|起飞|落地|flight/i.test(txt)||/^飞(?:往|去|回|到|抵|→|-?>|\s)/.test(e.name))return {t:'plane',c:fl?fl[1].replace(/\s/,''):''};
+  if(/飞机|航班|登机|起飞|落地|flight/i.test(txt)||/^飞(?:往|去|回|到|抵|→|-?>|\s)/.test(e.name)||(/^飞/.test(e.name)&&!RE_VENUE.test(e.name)))return {t:'plane',c:fl?fl[1].replace(/\s/,''):''};
   if(/打车|出租|滴滴|uber|lyft|taxi/i.test(txt))return {t:'taxi',c:''};
   if(/开车|自驾|驾车/.test(txt))return {t:'car',c:''};
   if(/入住|退房|住宿|酒店|宾馆|民宿|hotel/i.test(e.name))return {t:'hotel',c:''};
