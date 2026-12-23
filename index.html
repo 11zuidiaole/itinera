@@ -278,7 +278,7 @@ function transport(e){
   const txt=e.name+' '+(e.note||'');
   const tr=txt.match(RE_TRAIN),fl=txt.match(RE_FLIGHT);
   if(/高铁|动车|火车|列车|城际/.test(txt))return {t:'train',c:tr?tr[1]:''};
-  if(/飞机|航班|登机|起飞|落地|flight/i.test(txt)||/^飞/.test(e.name))return {t:'plane',c:fl?fl[1].replace(/\s/,''):''};
+  if(/飞机|航班|登机|起飞|落地|flight/i.test(txt)||/^飞(?:往|去|回|到|抵|→|-?>|\s)/.test(e.name))return {t:'plane',c:fl?fl[1].replace(/\s/,''):''};
   if(/打车|出租|滴滴|uber|lyft|taxi/i.test(txt))return {t:'taxi',c:''};
   if(/开车|自驾|驾车/.test(txt))return {t:'car',c:''};
   if(/入住|退房|住宿|酒店|宾馆|民宿|hotel/i.test(e.name))return {t:'hotel',c:''};
