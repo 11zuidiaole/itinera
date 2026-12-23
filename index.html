@@ -274,7 +274,7 @@ const TI={
 };
 const RE_TRAIN=/(?:^|[^A-Za-z0-9])([GDCZTK]\d{1,4})(?![A-Za-z0-9])/;
 const RE_FLIGHT=/(?:^|[^A-Za-z0-9])((?:[A-Z]{2}|[A-Z]\d|\d[A-Z])\s?\d{2,4})(?![0-9])/;
-const RE_VENUE=/餐|饭|吃|宴|渔|酒家|酒楼|馆|厅|店|楼|坊|居|轩|阁|苑|庄|家|锅|烤|面|粉|茶|咖啡|酒吧|bar|cafe/i;
+const RE_VENUE=/餐|饭|吃|宴|渔|酒家|酒楼|馆|厅|店|楼|坊|居|轩|阁|苑|庄|家|锅|烤|面|粉|茶|咖啡|酒吧|bar|cafe|盘|镖|棋|轮|舞/i;
 function transport(e){
   const txt=e.name+' '+(e.note||'');
   const tr=txt.match(RE_TRAIN),fl=txt.match(RE_FLIGHT);
