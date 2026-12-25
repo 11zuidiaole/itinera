@@ -1067,6 +1067,9 @@ function bindSync(){
   };
 }
 function syncSet(m){if(m!==undefined)syncMsg=m;const box=$('syncBox');if(box){box.innerHTML=syncHTML();}}
+// 个人日程那一份：在共享行程里时它放在 ME，S 是共享行程的内容
+const mine=()=>CTX==='me'?S:ME;
+function setMine(d){if(CTX==='me')S=d;else{ME=d;S.templates=d.templates;}}
 async function push(){
   if(!sbUser)return;if(pushing){pushAgain=true;return;}
   pushing=true;
@@ -1083,13 +1086,14 @@ async function pull(first){
   if(error){syncSet('读取云端失败（'+error.message+'）');return;}
   const remote=data&&data.data&&Array.isArray(data.data.events)?data.data:null;
   let synced=false;try{synced=localStorage.getItem(SYNC_FLAG)===sbUser.id;}catch(e){}
-  const has=S.events.length||S.templates.length;
+  // 等云端返回的这段时间里，可能已经切到共享行程，下面都只能动个人那一份
+  const my=mine(),has=my.events.length||my.templates.length;
   if(!remote){if(has)await push();else syncSet('已同步到云端');return;}
-  if(first&&!synced&&has&&JSON.stringify([remote.events,remote.templates])!==JSON.stringify([S.events,S.templates])){askWhich(remote);return;}
-  if((remote.updatedAt||0)>(S.updatedAt||0)){
-    if($('sheet').classList.contains('on')&&!$('syncBox'))return;
-    S=normalize(remote);saveLocal();render(true);
-  }else if((remote.updatedAt||0)<(S.updatedAt||0)){await push();return;}
+  if(first&&!synced&&has&&JSON.stringify([remote.events,remote.templates])!==JSON.stringify([my.events,my.templates])){askWhich(remote);return;}
+  if((remote.updatedAt||0)>(my.updatedAt||0)){
+    if(CTX==='me'&&$('sheet').classList.contains('on')&&!$('syncBox')&&!$('cxList'))return;
+    setMine(normalize(remote));saveLocal();render(true);
+  }else if((remote.updatedAt||0)<(my.updatedAt||0)){await push();return;}
   try{localStorage.setItem(SYNC_FLAG,sbUser.id);}catch(e){}
   syncSet('已同步到云端');
 }
@@ -1097,9 +1101,9 @@ function askWhich(remote){
   openSheet(`<div class="sh"><h3>用哪一份？</h3></div>
   <div class="hint" style="margin:-6px 0 14px">这台设备上已经有内容，账号里也有。选一份来用，另一份会存进历史版本，不会丢。</div>
   <button class="btn" id="wCloud" style="margin-bottom:8px">用账号里的（${summ(remote)}）</button>
-  <button class="btn" id="wLocal" style="background:#fff;color:var(--text)">用这台设备上的（${summ(S)}）</button>`);
-  $('wCloud').onclick=async()=>{closeSheet();await sb.from(T_HIST).insert({user_id:sbUser.id,data:S});S=normalize(remote);saveLocal();render(true);try{localStorage.setItem(SYNC_FLAG,sbUser.id);}catch(e){}syncSet('已同步到云端');};
-  $('wLocal').onclick=async()=>{closeSheet();await sb.from(T_HIST).insert({user_id:sbUser.id,data:remote});S.updatedAt=Date.now();saveLocal();push();};
+  <button class="btn" id="wLocal" style="background:#fff;color:var(--text)">用这台设备上的（${summ(mine())}）</button>`);
+  $('wCloud').onclick=async()=>{closeSheet();await sb.from(T_HIST).insert({user_id:sbUser.id,data:mine()});setMine(normalize(remote));saveLocal();render(true);try{localStorage.setItem(SYNC_FLAG,sbUser.id);}catch(e){}syncSet('已同步到云端');};
+  $('wLocal').onclick=async()=>{closeSheet();await sb.from(T_HIST).insert({user_id:sbUser.id,data:remote});mine().updatedAt=Date.now();saveLocal();push();};
 }
 function drawAuth(){
   openSheet(`<div class="sh"><h3>登录</h3><button class="ib txt" id="aBack">返回</button></div>
@@ -1194,14 +1198,16 @@ async function spPush(){
   if(CTX==='me'||!sbUser)return;
   if(spPushing){spAgain=true;return;}
   spPushing=true;const sid=CTX;
+  let local,snap,base;
   try{
     for(let k=0;k<4;k++){
-      const local=S.events.slice(),snap=new Map(local.map(e=>[e.id,JSON.stringify(e)]));
+      // 重试时如果已经切走了，S 就不是这个行程的内容了，继续用切走之前的那份
+      if(CTX===sid){local=S.events.slice();snap=new Map(local.map(e=>[e.id,JSON.stringify(e)]));base=spBase;}
       const {data:row,error}=await sb.from(T_SP).select('data,ver').eq('id',sid).single();if(error)throw error;
       // 三方合并：只把自己改过的、删掉的应用到最新的云端版本上
       const map=new Map(((row.data&&row.data.events)||[]).map(e=>[e.id,e]));
-      for(const e of local){if(spBase[e.id]!==snap.get(e.id))map.set(e.id,e);}
-      for(const id in spBase){if(!snap.has(id))map.delete(id);}
+      for(const e of local){if(base[e.id]!==snap.get(e.id))map.set(e.id,e);}
+      for(const id in base){if(!snap.has(id))map.delete(id);}
       const merged=[...map.values()];
       const {data:up,error:e2}=await sb.from(T_SP).update({data:{events:merged},ver:row.ver+1}).eq('id',sid).eq('ver',row.ver).select('ver');
       if(e2)throw e2;
